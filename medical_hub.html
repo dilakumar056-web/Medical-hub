@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Hub — Personal Knowledge Library</title>
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#1e293b;--muted:#64748b;--line:#e2e8f0;--accent:#176b63;--soft:#e7f3f1;--danger:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:9px;padding:8px 11px}button:hover{border-color:var(--accent);color:var(--accent)}
+.app{min-height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr)}
+.sidebar{background:#102b32;color:#e8f1f1;padding:20px 14px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 7px}.logo{width:37px;height:37px;border-radius:12px;background:#d9f0e9;color:#14574f;display:grid;place-items:center;font-weight:800;font-size:20px}
+.brand strong{font-size:17px;letter-spacing:.2px}.brand small{display:block;color:#a8c4c4;font-size:11px}
+.side-btn{width:100%;text-align:left;background:transparent;border-color:#315058;color:#e8f1f1}.side-btn:hover{background:#1b3d45;color:#fff}
+.side-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9bb7b8;padding:8px 8px 2px}
+.navitem{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;color:#d9e7e7;cursor:pointer}
+.navitem:hover,.navitem.active{background:#21464d;color:white}.count{font-size:11px;color:#9bb7b8}
+.sidebar-bottom{margin-top:auto;display:grid;gap:8px}.sidebar-bottom button{color:#e8f1f1;background:#173940;border-color:#315058}
+.main{min-width:0;display:flex;flex-direction:column}.topbar{height:68px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 25px;position:sticky;top:0;z-index:2}
+.search{max-width:560px;flex:1;position:relative}.search input{width:100%;padding:10px 13px 10px 38px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;outline:none}.search span{position:absolute;left:13px;top:8px;color:var(--muted)}
+.top-actions{margin-left:auto;display:flex;gap:8px}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.primary:hover{background:#10564f;color:#fff}
+.content{padding:30px;max-width:1200px;width:100%;margin:0 auto}.welcome{background:linear-gradient(115deg,#e4f2ee,#f4f8f7);border:1px solid #d5e8e2;border-radius:17px;padding:25px;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);font-weight:700}.welcome h1{font-size:27px;margin:6px 0}.welcome p{color:#52666b;margin:0;max-width:650px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0 28px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.stat strong{font-size:25px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}.section-head h2{font-size:17px;margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.folder-card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;min-height:105px}.folder-card .emoji{font-size:23px}.folder-card strong{display:block;margin-top:8px}.folder-card small{color:var(--muted)}
+.note-list{display:grid;gap:9px}.note-row{display:flex;gap:12px;align-items:center;background:white;border:1px solid var(--line);padding:13px;border-radius:11px;cursor:pointer}.note-row:hover{border-color:#9fc8bf}.note-icon{width:35px;height:35px;background:var(--soft);border-radius:9px;display:grid;place-items:center}.note-row strong{display:block}.note-row small{color:var(--muted)}.note-row .arrow{margin-left:auto;color:var(--muted)}
+.editor-wrap{display:none;max-width:900px;margin:0 auto;padding:28px;width:100%}.editor-wrap.show{display:block}.editor-top{display:flex;gap:10px;align-items:center;margin-bottom:16px}.editor-top .spacer{flex:1}.editor-title{width:100%;font-size:29px;font-weight:700;border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 0;outline:none;color:var(--text)}
+.editor-meta{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}.editor-meta select,.editor-meta input{border:1px solid var(--line);border-radius:8px;padding:8px;background:white;color:var(--text)}
+.editor-body{width:100%;min-height:48vh;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:17px;background:white;outline:none;line-height:1.7}
+.hint{font-size:12px;color:var(--muted);margin:9px 2px}.empty{padding:35px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px}
+.hidden{display:none!important}.mobile-menu{display:none}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{display:none}.sidebar.open{display:flex;position:fixed;inset:0 auto 0 0;width:280px;z-index:5;box-shadow:10px 0 30px #0002}.mobile-menu{display:inline-block}.topbar{padding:0 12px}.content{padding:17px}.editor-wrap{padding:18px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.welcome{padding:19px}.welcome h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">M</div><div><strong>MEDICAL HUB</strong><small>Your personal knowledge library</small></div></div>
+ <button class="side-btn" onclick="newNote()">＋ &nbsp; New note</button>
+ <div>
+  <div class="side-label">Workspace</div>
+  <div class="navitem active" data-filter="all" onclick="setFilter('all',this)">⌂ &nbsp; All notes <span class="count" id="allCount">0</span></div>
+  <div class="navitem" data-filter="recent" onclick="setFilter('recent',this)">◷ &nbsp; Recently edited</div>
+ </div>
+ <div>
+  <div class="side-label">Medical systems</div>
+  <div id="folderNav"></div>
+ </div>
+ <div class="sidebar-bottom">
+  <button onclick="exportData()">↓ &nbsp; Export backup</button>
+  <button onclick="document.getElementById('importFile').click()">↑ &nbsp; Import backup</button>
+  <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
+ </div>
+</aside>
+<main class="main">
+ <header class="topbar">
+  <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+  <div class="search"><span>⌕</span><input id="search" placeholder="Search your medical library..." oninput="renderNotes()"></div>
+  <div class="top-actions"><button onclick="newNote()" class="primary">＋ New note</button></div>
+ </header>
+ <section class="content" id="home">
+  <div class="welcome"><div class="eyebrow">PERSONAL MEDICAL KNOWLEDGE BASE</div><h1>Welcome to your Medical Hub.</h1><p>Bring anatomy, pathophysiology, pathology and clinical medicine together — one disease at a time.</p></div>
+  <div class="stats">
+   <div class="stat"><strong id="noteCount">0</strong><span>Saved notes</span></div>
+   <div class="stat"><strong id="folderCount">8</strong><span>Medical categories</span></div>
+   <div class="stat"><strong>100%</strong><span>Stored in this browser</span></div>
+  </div>
+  <div class="section-head"><h2>Browse by system</h2></div>
+  <div class="grid" id="folderCards"></div>
+  <div class="section-head"><h2 id="listTitle">Recently updated notes</h2><button onclick="newNote()">Create note</button></div>
+  <div class="note-list" id="noteList"></div>
+ </section>
+ <section class="editor-wrap" id="editor">
+  <div class="editor-top"><button onclick="goHome()">← Back to library</button><div class="spacer"></div><button onclick="deleteNote()" id="deleteBtn">Delete</button><button class="primary" onclick="saveNote()">Save note</button></div>
+  <input id="noteTitle" class="editor-title" placeholder="Untitled medical topic">
+  <div class="editor-meta">
+   <select id="noteFolder"></select>
+   <input id="noteTags" placeholder="Tags, separated by commas" style="flex:1;min-width:180px">
+  </div>
+  <textarea id="noteBody" class="editor-body" placeholder="Start writing your notes...
+
+Suggested structure:
+1. Definition
+2. Etiology and risk factors
+3. Pathogenesis
+4. Pathoanatomy
+5. Pathophysiology
+6. Clinical manifestations
+7. Diagnostics
+8. Differential diagnosis
+9. Treatment
+10. Complications
+11. Links to related topics"></textarea>
+  <div class="hint">Tip: use [[Topic name]] in your notes to refer to another topic. Keep regular backups using “Export backup”.</div>
+ </section>
+</main>
+</div>
+<script>
+const folders=[
+ ["Cardiology","♥","Heart and blood vessels"],["Respiratory","◉","Lungs and airways"],["Gastroenterology","◌","Digestive system"],["Neurology","✳","Brain and nerves"],["Endocrinology","◇","Hormones and metabolism"],["Nephrology","⌁","Kidneys and urinary system"],["Infectious diseases","✚","Microbiology and infection"],["General pathology","⚕","Pathology and mechanisms"],["Pharmacology","⚗","Drugs and therapeutics"],["Other","＋","Other medical topics"]
+];
+let notes=JSON.parse(localStorage.getItem("medicalHubNotes")||"[]"), currentId=null, filter="all";
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem("medicalHubNotes",JSON.stringify(notes))}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function folderOptions(){ $("noteFolder").innerHTML=folders.map(f=>`<option>${f[0]}</option>`).join("")}
+function drawFolders(){
+ $("folderNav").innerHTML=folders.map(f=>`<div class="navitem" onclick="setFilter(${JSON.stringify(f[0])},this)">${f[1]} &nbsp; ${f[0]} <span class="count">${notes.filter(n=>n.folder===f[0]).length}</span></div>`).join("");
+ $("folderCards").innerHTML=folders.slice(0,8).map(f=>`<button class="folder-card" onclick="setFilter(${JSON.stringify(f[0])})"><span class="emoji">${f[1]}</span><strong>${f[0]}</strong><small>${notes.filter(n=>n.folder===f[0]).length} notes · ${f[2]}</small></button>`).join("");
+ $("folderCount").textContent=folders.length;
+}
+function setFilter(f,el){filter=f;document.querySelectorAll(".navitem").forEach(x=>x.classList.remove("active"));if(el)el.classList.add("active");else{const found=[...document.querySelectorAll(".navitem")].find(x=>x.dataset.filter===f);if(found)found.classList.add("active")} $("listTitle").textContent=f==="all"?"All notes":f==="recent"?"Recently edited":f;renderNotes();$("home").scrollIntoView({behavior:"smooth"})}
+function renderNotes(){
+ const q=$("search").value.toLowerCase(), list=notes.filter(n=>(filter==="all"||filter==="recent"||n.folder===filter)&&(`${n.title} ${n.body} ${n.tags} ${n.folder}`).toLowerCase().includes(q));
+ if(filter==="recent")list.sort((a,b)=>b.updated-a);else list.sort((a,b)=>b.updated-a);
+ $("noteCount").textContent=notes.length;$("allCount").textContent=notes.length;
+ $("noteList").innerHTML=list.length?list.map(n=>`<div class="note-row" onclick="openNote('${n.id}')"><div class="note-icon">▤</div><div><strong>${esc(n.title||"Untitled note")}</strong><small>${esc(n.folder)} · Updated ${new Date(n.updated).toLocaleDateString()}${n.tags? " · "+esc(n.tags):""}</small></div><span class="arrow">›</span></div>`).join(""):`<div class="empty">No notes here yet. Create your first medical note.</div>`;
+ drawFolders();
+}
+function newNote(){currentId=null;$("noteTitle").value="";$("noteBody").value="";$("noteTags").value="";$("noteFolder").value="Cardiology";$("deleteBtn").classList.add("hidden");showEditor()}
+function openNote(id){const n=notes.find(x=>x.id===id);if(!n)return;currentId=id;$("noteTitle").value=n.title;$("noteBody").value=n.body;$("noteTags").value=n.tags||"";$("noteFolder").value=n.folder; $("deleteBtn").classList.remove("hidden");showEditor()}
+function showEditor(){$("home").classList.add("hidden");$("editor").classList.add("show");$("sidebar").classList.remove("open");window.scrollTo(0,0)}
+function goHome(){$("editor").classList.remove("show");$("home").classList.remove("hidden");renderNotes()}
+function saveNote(){const title=$("noteTitle").value.trim()||"Untitled note",body=$("noteBody").value,folder=$("noteFolder").value,tags=$("noteTags").value.trim(),now=Date.now();if(currentId){const n=notes.find(x=>x.id===currentId);Object.assign(n,{title,body,folder,tags,updated:now})}else{currentId=String(now)+Math.random().toString(36).slice(2,7);notes.push({id:currentId,title,body,folder,tags,created:now,updated:now})}persist();goHome()}
+function deleteNote(){if(!currentId||!confirm("Delete this note permanently from this browser?"))return;notes=notes.filter(n=>n.id!==currentId);persist();goHome()}
+function exportData(){const blob=new Blob([JSON.stringify({app:"Medical Hub",version:1,notes},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="medical-hub-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data.notes))throw Error();if(confirm("Import "+data.notes.length+" notes? Existing notes with the same IDs will be replaced.")){const map=new Map(notes.map(n=>[n.id,n]));data.notes.forEach(n=>map.set(n.id,n));notes=[...map.values()];persist();renderNotes();alert("Backup imported.")}}catch(err){alert("This file does not look like a Medical Hub backup.")}};r.readAsText(file);e.target.value=""}
+folderOptions();renderNotes();
+</script>
+</body></html>
